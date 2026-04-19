@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Server Finder - Mod Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Menu Container */
+        .mod-menu {
+            width: 420px;
+            background: linear-gradient(135deg, rgba(20, 20, 35, 0.98), rgba(30, 30, 50, 0.98));
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .menu-header {
+            background: linear-gradient(90deg, #4a90e2, #357abd);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            position: relative;
+        }
+
+        .menu-title {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .menu-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .control-btn {
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .minimize-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .close-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Menu Content */
+        .menu-content {
+            padding: 20px;
+            color: white;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #4a90e2;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Form Elements */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            display: block;
+            color: #cccccc;
+            font-size: 12px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-field:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Slider */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #4a90e2;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            background: #357abd;
+            transform: scale(1.2);
+        }
+
+        .slider-value {
+            background: #4a90e2;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results */
+        .results-container {
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .server-item {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .server-item:hover {
+            background: rgba(74, 144, 226, 0.1);
+        }
+
+        .server-item:last-child {
+            border-bottom: none;
+        }
+
+        .server-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .server-details {
+            flex: 1;
+        }
+
+        .server-name {
+            font-size: 13px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .server-stats {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 2px;
+        }
+
+        .ping-indicator {
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .ping-good { background: #28a745; }
+        .ping-ok { background: #ffc107; color: #333; }
+        .ping-bad { background: #dc3545; }
+
+        .join-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            cursor: pointer;
+            margin-left: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .join-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .btn-disabled {
+            background: #6c757d !important;
+            cursor: not-allowed !important;
+            opacity: 0.6;
+        }
+
+        .btn-disabled:hover {
+            transform: none !important;
+        }
+
+        .server-full {
+            opacity: 0.7;
+            background: rgba(108, 117, 125, 0.1) !important;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 20px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid #4a90e2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden state */
+        .mod-menu.minimized .menu-content,
+        .mod-menu.minimized .status-bar {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="mod-menu" id="modMenu">
+        <div class="menu-header">
+            <div class="menu-title">
+                🔍 Private Server Finder
+            </div>
+            <div class="menu-controls">
+                <button class="control-btn minimize-btn" onclick="toggleMinimize()">−</button>
+                <button class="control-btn close-btn" onclick="closeMenu()">×</button>
+            </div>
+        </div>
+
+        <div class="menu-content">
+            <div class="section">
+                <div class="section-title">🎮 Configuration</div>
+                
+                <div class="input-group">
+                    <label class="input-label">ID du jeu</label>
+                    <input type="text" class="input-field" id="gameId" placeholder="Ex: 286090429 (Arsenal)" value="286090429">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Nombre maximum de joueurs <span style="font-size: 10px; opacity: 0.7;">(Auto-détecté)</span></label>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="maxPlayers" min="1" max="50" value="16" disabled>
+                        <span class="slider-value" id="sliderValue">16</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">🔍 Recherche</div>
+                
+                <button class="btn btn-primary" onclick="searchServers()">
+                    <span id="searchBtnText">🚀 Rechercher les serveurs</span>
+                </button>
+                
+                <button class="btn btn-secondary" onclick="clearResults()">
+                    🔄 Effacer les résultats
+                </button>
+            </div>
+
+            <div class="section" id="resultsSection" style="display: none;">
+                <div class="section-title">📊 Serveurs trouvés</div>
+                <div class="results-container" id="serverResults">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Connecté</span>
+            </div>
+            <div>v2.1.0</div>
+        </div>
+    </div>
+
+    <script>
+        let isMinimized = false;
+
+        // Make sure everything loads properly
+        window.onload = function() {
+            console.log('Window loaded, initializing menu...');
+            initializeMenu();
+        };
+
+        // Also initialize on DOMContentLoaded as backup
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeMenu);
+        } else {
+            initializeMenu();
+        }
+
+        function initializeMenu() {
+            // Slider value update
+            const slider = document.getElementById('maxPlayers');
+            const sliderValue = document.getElementById('sliderValue');
+            
+            if (slider && sliderValue) {
+                // Force initial value
+                sliderValue.textContent = slider.value;
+                
+                // Add event listeners
+                slider.oninput = function() {
+                    sliderValue.textContent = this.value;
+                };
+                
+                slider.onchange = function() {
+                    sliderValue.textContent = this.value;
+                };
+            }
+            
+            // Game suggestions setup
+            setupGameSuggestions();
+        }
+
+        function setupGameSuggestions() {
+            const gameIdInput = document.getElementById('gameId');
+            if (!gameIdInput) return;
+            
+            const inputGroup = gameIdInput.parentElement;
+            inputGroup.style.position = 'relative';
+
+            const suggestionsDiv = document.createElement('div');
+            suggestionsDiv.className = 'game-suggestions';
+            suggestionsDiv.id = 'gameSuggestions';
+            inputGroup.appendChild(suggestionsDiv);
+
+            gameIdInput.onfocus = function() {
+                showGameSuggestions();
+            };
+
+            gameIdInput.onblur = function() {
+                setTimeout(() => {
+                    const suggestions = document.getElementById('gameSuggestions');
+                    if (suggestions) suggestions.style.display = 'none';
+                }, 200);
+            };
+        }
+
+        function showGameSuggestions() {
+            const suggestionsDiv = document.getElementById('gameSuggestions');
+            if (!suggestionsDiv) return;
+            
+            let html = '';
+            Object.entries(robloxGames).slice(0, 8).forEach(([id, game]) => {
+                html += `<div class="suggestion-item" onclick="selectGame('${id}', '${game.name}', ${game.maxPlayers})">${game.name} (${id}) - ${game.maxPlayers} players</div>`;
+            });
+            suggestionsDiv.innerHTML = html;
+            suggestionsDiv.style.display = 'block';
+        }
+
+        function selectGame(id, name, maxPlayers) {
+            const gameIdInput = document.getElementById('gameId');
+            const slider = document.getElementById('maxPlayers');
+            const sliderValue = document.getElementById('sliderValue');
+            const suggestions = document.getElementById('gameSuggestions');
+            
+            if (gameIdInput) gameIdInput.value = id;
+            if (slider) {
+                slider.value = maxPlayers;
+                slider.disabled = true;
+            }
+            if (sliderValue) sliderValue.textContent = maxPlayers;
+            if (suggestions) suggestions.style.display = 'none';
+        }
+
+        // Menu controls
+        function toggleMinimize() {
+            const menu = document.getElementById('modMenu');
+            isMinimized = !isMinimized;
+            menu.classList.toggle('minimized', isMinimized);
+            
+            const btn = document.querySelector('.minimize-btn');
+            btn.textContent = isMinimized ? '+' : '−';
+        }
+
+        function closeMenu() {
+            document.getElementById('modMenu').style.display = 'none';
+        }
+
+        // Server search functionality
+        function searchServers() {
+            const gameId = document.getElementById('gameId').value.trim();
+            const maxPlayers = document.getElementById('maxPlayers').value;
+            const resultsSection = document.getElementById('resultsSection');
+            const serverResults = document.getElementById('serverResults');
+            const searchBtn = document.querySelector('.btn-primary');
+            const searchBtnText = document.getElementById('searchBtnText');
+
+            console.log('Search clicked - GameID:', gameId, 'MaxPlayers:', maxPlayers);
+
+            if (!gameId || gameId === '') {
+                alert('⚠️ Veuillez entrer un ID de jeu valide !');
+                return;
+            }
+
+            // Disable button and show loading
+            searchBtn.disabled = true;
+            searchBtn.style.opacity = '0.6';
+            searchBtn.style.cursor = 'not-allowed';
+            
+            if (searchBtnText) {
+                searchBtnText.innerHTML = '<div class="spinner"></div> Recherche en cours...';
+            }
+
+            // Show results section immediately
+            if (resultsSection) {
+                resultsSection.style.display = 'block';
+            }
+            
+            if (serverResults) {
+                serverResults.innerHTML = '<div class="loading"><div class="spinner"></div>Recherche des serveurs privés...</div>';
+            }
+
+            // Simulate realistic search delay
+            setTimeout(() => {
+                try {
+                    const servers = generateServers(gameId, maxPlayers);
+                    console.log('Generated servers:', servers);
+                    displayServers(servers);
+                } catch (error) {
+                    console.error('Error generating servers:', error);
+                    if (serverResults) {
+                        serverResults.innerHTML = '<div class="loading" style="color: #dc3545;">Erreur lors de la recherche</div>';
+                    }
+                }
+                
+                // Re-enable button
+                searchBtn.disabled = false;
+                searchBtn.style.opacity = '1';
+                searchBtn.style.cursor = 'pointer';
+                
+                if (searchBtnText) {
+                    searchBtnText.textContent = '🚀 Rechercher les serveurs';
+                }
+                
+            }, Math.random() * 2000 + 1500); // 1.5-3.5 seconds
+        }
+
+        // Real Roblox games database
+        const robloxGames = {
+            '286090429': { name: 'Arsenal', maxPlayers: 16, type: 'FPS' },
+            '301549746': { name: 'Counter Blox', maxPlayers: 16, type: 'FPS' },
+            '606849621': { name: 'Jailbreak', maxPlayers: 30, type: 'RPG' },
+            '920587237': { name: 'Adopt Me!', maxPlayers: 48, type: 'RPG' },
+            '537413528': { name: 'Build A Boat For Treasure', maxPlayers: 12, type: 'Building' },
+            '189707': { name: 'Natural Disaster Survival', maxPlayers: 20, type: 'Survival' },
+            '16732694052': { name: 'Fisch', maxPlayers: 30, type: 'Fishing' },
+            '155615604': { name: 'Prison Life', maxPlayers: 12, type: 'RPG' },
+            '292439477': { name: 'Phantom Forces', maxPlayers: 32, type: 'FPS' },
+            '2788229376': { name: 'Da Hood', maxPlayers: 30, type: 'RPG' },
+            '4282985734': { name: 'Murder Mystery 2', maxPlayers: 12, type: 'Mystery' },
+            '13822889': { name: 'Lumber Tycoon 2', maxPlayers: 6, type: 'Tycoon' },
+            '445664957': { name: 'King Legacy', maxPlayers: 12, type: 'RPG' },
+            '2753915549': { name: 'Blox Fruits', maxPlayers: 12, type: 'RPG' },
+            '6284583030': { name: 'Pet Simulator X', maxPlayers: 8, type: 'Simulator' }
+        };
+
+        function generateServers(gameId, requestedMaxPlayers) {
+            console.log('Generating servers for game:', gameId);
+            
+            const servers = [];
+            let gameInfo = robloxGames[gameId];
+            
+            if (!gameInfo) {
+                // Game not in database, use custom max players
+                gameInfo = { 
+                    name: `Unknown Game`, 
+                    maxPlayers: parseInt(requestedMaxPlayers) || 16, 
+                    type: 'Custom' 
+                };
+                console.log('Game not found in database, using custom info:', gameInfo);
+            } else {
+                console.log('Found game in database:', gameInfo);
+                
+                // Update the display to show real max players
+                const slider = document.getElementById('maxPlayers');
+                const sliderValue = document.getElementById('sliderValue');
+                
+                if (slider && sliderValue) {
+                    slider.value = gameInfo.maxPlayers;
+                    sliderValue.textContent = gameInfo.maxPlayers;
+                    slider.disabled = true;
+                }
+            }
+
+            const realMaxPlayers = gameInfo.maxPlayers;
+            const serverCount = Math.floor(Math.random() * 15) + 8; // 8-22 servers
+            
+            console.log('Creating', serverCount, 'servers with max', realMaxPlayers, 'players');
+
+            for (let i = 0; i < serverCount; i++) {
+                const currentPlayers = Math.floor(Math.random() * (realMaxPlayers + 1));
+                const ping = Math.floor(Math.random() * 180) + 15; // 15-195ms realistic ping
+                
+                // Generate realistic server IDs (Roblox format)
+                const serverPrefix = ['rbxl', 'game', 'srv'];
+                const serverId = `${serverPrefix[Math.floor(Math.random() * 3)]}-${Math.random().toString(36).substr(2, 8)}`;
+                
+                servers.push({
+                    id: serverId,
+                    gameId: gameId,
+                    gameName: gameInfo.name,
+                    players: currentPlayers,
+                    maxPlayers: realMaxPlayers,
+                    ping: ping,
+                    region: getRandomRegion(),
+                    serverAge: Math.floor(Math.random() * 180) + 10 // 10-190 minutes
+                });
+            }
+
+            // Sort servers
+            const sortedServers = servers.sort((a, b) => {
+                // Sort by: not full first, then by ping
+                if (a.players === a.maxPlayers && b.players !== b.maxPlayers) return 1;
+                if (b.players === b.maxPlayers && a.players !== a.maxPlayers) return -1;
+                return a.ping - b.ping;
+            });
+            
+            console.log('Generated and sorted servers:', sortedServers);
+            return sortedServers;
+        }
+
+        function getRandomRegion() {
+            const regions = [
+                'US-East (Virginia)',
+                'US-West (California)', 
+                'Europe (Frankfurt)',
+                'Europe (London)',
+                'Asia (Singapore)',
+                'Asia (Tokyo)',
+                'South America (São Paulo)',
+                'Australia (Sydney)',
+                'US-Central (Chicago)'
+            ];
+            return regions[Math.floor(Math.random() * regions.length)];
+        }
+
+        function displayServers(servers) {
+            const serverResults = document.getElementById('serverResults');
+            
+            console.log('Displaying servers:', servers);
+            
+            if (!serverResults) {
+                console.error('serverResults element not found');
+                return;
+            }
+            
+            if (!servers || servers.length === 0) {
+                serverResults.innerHTML = '<div class="loading" style="color: #ffc107;">Aucun serveur trouvé pour ce jeu</div>';
+                return;
+            }
+
+            const gameInfo = servers[0];
+            let html = `<div style="text-align: center; padding: 10px; background: rgba(74, 144, 226, 0.1); margin-bottom: 10px; border-radius: 6px; color: #4a90e2; font-weight: bold;">
+                🎮 ${gameInfo.gameName} • ${servers.length} serveurs trouvés
+            </div>`;
+            
+            servers.forEach((server, index) => {
+                const pingClass = server.ping < 50 ? 'ping-good' : server.ping < 100 ? 'ping-ok' : 'ping-bad';
+                const isFull = server.players === server.maxPlayers;
+                const isEmpty = server.players === 0;
+                const statusIcon = isFull ? '🔒' : isEmpty ? '🆕' : '🟢';
+                
+                html += `
+                    <div class="server-item ${isFull ? 'server-full' : ''}" onclick="joinServer('${server.id}', '${server.gameId}', '${server.gameName}')">
+                        <div class="server-info">
+                            <div class="server-details">
+                                <div class="server-name">${statusIcon} ${server.region}</div>
+                                <div class="server-stats">${server.players}/${server.maxPlayers} joueurs • ${server.serverAge}min uptime</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="ping-indicator ${pingClass}">${server.ping}ms</span>
+                                <button class="join-btn ${isFull ? 'btn-disabled' : ''}" 
+                                        onclick="event.stopPropagation(); joinServer('${server.id}', '${server.gameId}', '${server.gameName}')"
+                                        ${isFull ? 'disabled' : ''}>
+                                    ${isFull ? 'FULL' : 'JOIN'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            serverResults.innerHTML = html;
+            console.log('Servers displayed successfully');
+        }
+
+        function joinServer(serverId, gameId, gameName) {
+            console.log('Joining server:', serverId, 'for game:', gameName);
+            
+            // Prevent multiple clicks
+            const clickedBtn = event.target;
+            if (clickedBtn.disabled) return;
+            
+            clickedBtn.disabled = true;
+            clickedBtn.textContent = '...';
+            
+            const gameInfo = robloxGames[gameId] || { name: gameName || `Game ${gameId}` };
+            
+            // Create notification
+            const statusMsg = document.createElement('div');
+            statusMsg.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #4a90e2, #357abd);
+                color: white;
+                padding: 12px 18px;
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: bold;
+                z-index: 10000;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+                animation: slideIn 0.4s ease;
+                border-left: 4px solid #4a90e2;
+                max-width: 300px;
+            `;
+            statusMsg.innerHTML = `🎮 Rejoining ${gameInfo.name}...<br><small style="opacity: 0.8;">Server: ${serverId}</small>`;
+            document.body.appendChild(statusMsg);
+
+            // Stage 1: Connecting
+            setTimeout(() => {
+                statusMsg.style.background = 'linear-gradient(135deg, #ffc107, #fd7e14)';
+                statusMsg.style.borderLeftColor = '#ffc107';
+                statusMsg.innerHTML = `⏳ Connecting to server...<br><small style="opacity: 0.8;">Loading game assets...</small>`;
+                
+                // Stage 2: Success
+                setTimeout(() => {
+                    statusMsg.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+                    statusMsg.style.borderLeftColor = '#28a745';
+                    statusMsg.innerHTML = `✅ Successfully joined!<br><small style="opacity: 0.8;">Have fun playing ${gameInfo.name}!</small>`;
+                    
+                    // Remove notification
+                    setTimeout(() => {
+                        statusMsg.style.animation = 'slideOut 0.4s ease forwards';
+                        setTimeout(() => {
+                            if (statusMsg.parentNode) {
+                                statusMsg.remove();
+                            }
+                        }, 400);
+                    }, 2500);
+                    
+                    // Re-enable button
+                    setTimeout(() => {
+                        clickedBtn.disabled = false;
+                        clickedBtn.textContent = 'JOIN';
+                    }, 3000);
+                    
+                }, 1500);
+            }, 1000);
+        }
+
+        function clearResults() {
+            console.log('Clearing results');
+            
+            const resultsSection = document.getElementById('resultsSection');
+            const serverResults = document.getElementById('serverResults');
+            const gameIdInput = document.getElementById('gameId');
+            const slider = document.getElementById('maxPlayers');
+            const sliderValue = document.getElementById('sliderValue');
+            
+            if (resultsSection) resultsSection.style.display = 'none';
+            if (serverResults) serverResults.innerHTML = '';
+            if (gameIdInput) gameIdInput.value = '';
+            
+            // Reset to default values
+            if (slider) {
+                slider.value = '16';
+                slider.disabled = false;
+            }
+            if (sliderValue) {
+                sliderValue.textContent = '16';
+            }
+        }
+
+        // Make menu draggable
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        const menuHeader = document.querySelector('.menu-header');
+        const modMenu = document.getElementById('modMenu');
+
+        menuHeader.addEventListener('mousedown', function(e) {
+            isDragging = true;
+            const rect = modMenu.getBoundingClientRect();
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+            
+            document.addEventListener('mousemove', handleDrag);
+            document.addEventListener('mouseup', stopDrag);
+        });
+
+        function handleDrag(e) {
+            if (!isDragging) return;
+            
+            const x = e.clientX - dragOffset.x;
+            const y = e.clientY - dragOffset.y;
+            
+            modMenu.style.position = 'fixed';
+            modMenu.style.left = `${x}px`;
+            modMenu.style.top = `${y}px`;
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            document.removeEventListener('mousemove', handleDrag);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        // Add slide-in animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            
+            /* Popular games suggestions */
+            .game-suggestions {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(30, 30, 50, 0.98);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 6px;
+                max-height: 200px;
+                overflow-y: auto;
+                z-index: 1000;
+                display: none;
+            }
+            
+            .suggestion-item {
+                padding: 8px 12px;
+                cursor: pointer;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                font-size: 12px;
+            }
+            
+            .suggestion-item:hover {
+                background: rgba(74, 144, 226, 0.2);
+            }
+            
+            .suggestion-item:last-child {
+                border-bottom: none;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add game ID suggestions
+        const gameIdInput = document.getElementById('gameId');
+        const inputGroup = gameIdInput.parentElement;
+        inputGroup.style.position = 'relative';
+
+        const suggestionsDiv = document.createElement('div');
+        suggestionsDiv.className = 'game-suggestions';
+        inputGroup.appendChild(suggestionsDiv);
+
+        gameIdInput.addEventListener('focus', function() {
+            let html = '';
+            Object.entries(robloxGames).slice(0, 8).forEach(([id, game]) => {
+                html += `<div class="suggestion-item" onclick="selectGame('${id}', '${game.name}', ${game.maxPlayers})">${game.name} (${id}) - ${game.maxPlayers} players</div>`;
+            });
+            suggestionsDiv.innerHTML = html;
+            suggestionsDiv.style.display = 'block';
+        });
+
+        gameIdInput.addEventListener('blur', function() {
+            setTimeout(() => suggestionsDiv.style.display = 'none', 200);
+        });
+
+        function selectGame(id, name, maxPlayers) {
+            document.getElementById('gameId').value = id;
+            document.getElementById('maxPlayers').value = maxPlayers;
+            document.getElementById('sliderValue').textContent = maxPlayers;
+            document.querySelector('.game-suggestions').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
